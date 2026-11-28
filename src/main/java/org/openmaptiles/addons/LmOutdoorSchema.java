@@ -101,8 +101,12 @@ public class LmOutdoorSchema {
       MultiExpression.entry("ice_skating", Expression.matchAny("sport", "ice_skating")),
       MultiExpression.entry("skiing", Expression.matchAny("sport", "skiing")),
       MultiExpression.entry("ski_jumping", Expression.matchAny("sport", "ski_jumping")),
-      MultiExpression.entry("castle", Expression.matchAny("historic", "castle")),
+      // ZTM 145 hrad vs ZTM 146 zamek. The castle_type entries must come before the plain
+      // castle one: MultiExpression returns the FIRST matching entry, and a chateau carries
+      // historic=castle as well, so a later entry would never be reached.
+      MultiExpression.entry("chateau", Expression.matchAny("castle_type", "stately", "palace", "manor")),
       MultiExpression.entry("fortress", Expression.matchAny("castle_type", "fortress")),
+      MultiExpression.entry("castle", Expression.matchAny("historic", "castle")),
       MultiExpression.entry("ruins", Expression.matchAny("historic", "ruins")),
       MultiExpression.entry("memorial", Expression.matchAny("historic", "memorial")),
       MultiExpression.entry("monument", Expression.matchAny("historic", "monument")),
@@ -112,6 +116,25 @@ public class LmOutdoorSchema {
       MultiExpression.entry("bunker", Expression.matchAny("military", "bunker")),
       MultiExpression.entry("stone", Expression.matchAny("natural", "stone")),
       MultiExpression.entry("rock", Expression.matchAny("natural", "rock")),
+
+      // Technical and sacral structures -- ZTM 107, 117-120, 126, 150/151, 327/328, 335/336
+      MultiExpression.entry("chimney", Expression.matchAny("man_made", "chimney")),
+      MultiExpression.entry("water_tower", Expression.matchAny("man_made", "water_tower")),
+      MultiExpression.entry("water_reservoir", Expression.matchAny("man_made", "reservoir_covered")),
+      // before "mast": a transmitter mast carries both tags and should read as the transmitter
+      MultiExpression.entry("communication_tower", or(
+        Expression.matchAny("man_made", "communications_tower"),
+        Expression.matchAny("tower:type", "communication"))),
+      MultiExpression.entry("mast", Expression.matchAny("man_made", "mast")),
+      MultiExpression.entry("windmill", or(
+        Expression.matchAny("man_made", "windmill"),
+        Expression.matchAny("historic", "windmill"))),
+      MultiExpression.entry("silo", Expression.matchAny("man_made", "silo")),
+      MultiExpression.entry("storage_tank", Expression.matchAny("man_made", "storage_tank")),
+      MultiExpression.entry("wayside_cross", Expression.matchAny("historic", "wayside_cross")),
+      MultiExpression.entry("wayside_shrine", Expression.matchAny("historic", "wayside_shrine")),
+      MultiExpression.entry("water_well", Expression.matchAny("man_made", "water_well")),
+      MultiExpression.entry("fountain", Expression.matchAny("amenity", "fountain")),
       MultiExpression.entry(OutdoorBarrierSchema.Fields.CLASS_BARRIER, Expression.matchAny("barrier",
         "bollard", "cycle_barrier", "gate", "kissing_gate", "lift_gate", "swing_gate", "stile", "turnstile",
         "full-height_turnstile"))
@@ -139,6 +162,15 @@ public class LmOutdoorSchema {
     // these classes have sub-classes that should be included in the output
     Set<String> CLASSES_WITH_SUBCLASSES = new HashSet<>(
       Set.of("shelter", "hut", "spring", "tourism", "rental", "bunker"));
+
+    /**
+     * Structures that exist as a node or as an outline. An OPEN way carrying one of these tags is broken data --
+     * planetiler would still hand the layer a centroid for it, which is how a storage tank ends up sitting on a
+     * driveway.
+     */
+    Set<String> STRUCTURE_CLASSES = new HashSet<>(Set.of(
+      "chimney", "water_tower", "water_reservoir", "communication_tower", "mast", "windmill",
+      "silo", "storage_tank", "wayside_cross", "wayside_shrine", "water_well", "fountain"));
   }
 
   public interface OutdoorSkiSchema {
@@ -300,8 +332,9 @@ public class LmOutdoorSchema {
 
     final class Fields extends SchemaFields {
 
-      public static final String POWER = "power   ";
+      public static final String POWER = "power";
       public static final String NAME = "name";
+      public static final String VOLTAGE = "voltage";
     }
 
     MultiExpression<String> POWER_CLASS_MAPPING = MultiExpression.of(List.of(
@@ -321,6 +354,12 @@ public class LmOutdoorSchema {
   }
 
 
+  /**
+   * The {@code barrier} layer. Despite the name, only its {@code barrier} class is an OSM barrier -- pipeline,
+   * goods_conveyor, embankment, dyke and cutline are not. The layer is the fork's container for LINEAR FEATURES OUTSIDE
+   * the road, rail and water networks, carrying {@code class}, {@code subclass} and {@code brunnel} from z14. The style
+   * reads it that way too: barriers.glug opens {@code source_layer: 'barrier'} once per class.
+   */
   public interface OutdoorBarrierSchema {
 
     final class Fields extends SchemaFields {
@@ -329,6 +368,8 @@ public class LmOutdoorSchema {
       public static final String CLASS_PIPELINE = "pipeline";
       public static final String GOODS_CONVEYOR = "goods_conveyor";
       public static final String CLASS_EMBANKMENT = "embankment";
+      public static final String CLASS_DYKE = "dyke";
+      public static final String CLASS_CUTLINE = "cutline";
     }
 
     MultiExpression<String> BARRIER_CLASS_MAPPING = MultiExpression.of(List.of(
@@ -340,7 +381,11 @@ public class LmOutdoorSchema {
           Expression.matchAny("location", "overground", "overhead")
         )),
       MultiExpression.entry(Fields.GOODS_CONVEYOR, Expression.matchAny("man_made", "goods_conveyor")),
-      MultiExpression.entry(Fields.CLASS_EMBANKMENT, Expression.matchAny("man_made", "embankment"))
+      MultiExpression.entry(Fields.CLASS_EMBANKMENT, Expression.matchAny("man_made", "embankment")),
+      // ZTM 312 hraz -- the same earthwork family as the embankment above
+      MultiExpression.entry(Fields.CLASS_DYKE, Expression.matchAny("man_made", "dyke")),
+      // ZTM 414 lesni prusek -- a gap in the forest, not a barrier; see the javadoc above
+      MultiExpression.entry(Fields.CLASS_CUTLINE, Expression.matchAny("man_made", "cutline"))
     ));
   }
 
@@ -400,7 +445,6 @@ public class LmOutdoorSchema {
       MultiExpression.entry("wetlands", Expression.matchAny("type", "Wetlands"))
     ));
   }
-
 
   // BUILDING
 

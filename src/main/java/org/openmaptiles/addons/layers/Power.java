@@ -67,11 +67,42 @@ public class Power implements
     feat.setMinZoom(minZoom);
     feat.setAttr(LmOutdoorSchema.OutdoorPoiSchema.Fields.CLASS, classValue);
     feat.setAttr(LmOutdoorSchema.OutdoorPowerSchema.Fields.SUBCLASS, getSubClassValue(classValue, sourceFeature));
+    // ZTM 129 draws 400 kV, 220 kV and 110 kV lines with distinct symbols
+    feat.setAttr(LmOutdoorSchema.OutdoorPowerSchema.Fields.VOLTAGE, getVoltage(sourceFeature));
     if (sourceFeature.canBePolygon()) {
       // for example names of power plants
       // TODO should be in separate label layer
       feat.setAttrWithMinzoom(LmOutdoorSchema.OutdoorPowerSchema.Fields.NAME, sourceFeature.getString("name"), 14);
     }
+  }
+
+  /**
+   * The nominal voltage in volts, or null when the tag is absent or holds no number. A line on shared pylons is tagged
+   * with every circuit it carries -- "400000;110000" -- and the symbol follows the highest of them. setAttr drops the
+   * key when this returns null, so the overwhelming majority of poles and minor lines cost nothing.
+   *
+   * @param sourceFeature the feature to read the voltage from
+   * @return the highest voltage in volts, or null
+   */
+  private static Integer getVoltage(SourceFeature sourceFeature) {
+
+    String raw = sourceFeature.getString("voltage");
+    if (raw == null) {
+      return null;
+    }
+
+    Integer highest = null;
+    for (String part : raw.split(";")) {
+      try {
+        int volts = Integer.parseInt(part.trim());
+        if (highest == null || volts > highest) {
+          highest = volts;
+        }
+      } catch (NumberFormatException e) {
+        // "110 kV", "n/a", an empty part -- skip it and keep any sibling that does parse
+      }
+    }
+    return highest;
   }
 
   /**

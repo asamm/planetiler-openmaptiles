@@ -54,6 +54,12 @@ public class OutdoorPoi implements Layer,
       return;
     }
 
+    if (STRUCTURE_CLASSES.contains(classValue) && !sourceFeature.isPoint() &&
+      !sourceFeature.canBePolygon()) {
+      // a chimney or a storage tank drawn as an open line is broken data, not a structure
+      return;
+    }
+
     String subClassValue = getSubClassValue(classValue, sourceFeature);
 
     // create a new feature in the outdoor layer as a point
