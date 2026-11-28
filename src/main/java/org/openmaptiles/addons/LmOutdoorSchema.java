@@ -476,4 +476,28 @@ public class LmOutdoorSchema {
         Expression.matchAny("building", "commercial", "retail", "supermarket", "kiosk"))
     ));
   }
+
+  // RAILWAY
+
+  /**
+   * Railway equipment -- the distinction ZTM 201-204 draws between single and multiple track and between electrified
+   * and not. Applied by {@link org.openmaptiles.addons.layers.LmRailway} to the feature the upstream
+   * {@code transportation} layer has already emitted, so no upstream file has to be modified.
+   */
+  public interface LmRailwaySchema {
+
+    final class Fields extends SchemaFields {
+
+      public static final String ELECTRIFIED = "electrified";
+      public static final String TRACKS = "tracks";
+      public static final String USAGE = "usage";
+    }
+
+    /**
+     * {@code electrified} values that mean the line is under power. Everything else -- {@code no}, an unrecognised
+     * value, or no tag at all -- is reported the same way, by leaving the attribute off: ZTM 201/202 is simply what a
+     * line looks like when nothing says it is electrified.
+     */
+    Set<String> ELECTRIFIED_VALUES = Set.of("contact_line", "rail", "yes", "4th_rail", "ground-level_power_supply");
+  }
 }

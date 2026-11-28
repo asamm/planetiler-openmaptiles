@@ -12,6 +12,7 @@ import org.openmaptiles.addons.layers.GeographyName;
 import org.openmaptiles.addons.layers.Hiking;
 import org.openmaptiles.addons.layers.LmBuilding;
 import org.openmaptiles.addons.layers.LmLandcover;
+import org.openmaptiles.addons.layers.LmRailway;
 import org.openmaptiles.addons.layers.LmTransportation;
 import org.openmaptiles.addons.layers.OutdoorPoi;
 import org.openmaptiles.addons.layers.Power;
@@ -37,7 +38,8 @@ public class ExtraLayers {
       new Snowmobile(translations, config, stats),
       new LmLandcover(translations, config, stats),
       new GeographyName(translations, config, stats),
-      new LmBuilding(translations, config, stats)
+      new LmBuilding(translations, config, stats),
+      new LmRailway(translations, config, stats)
     );
   }
 }
