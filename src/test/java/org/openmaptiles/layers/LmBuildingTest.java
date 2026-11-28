@@ -55,7 +55,9 @@ class LmBuildingTest extends AbstractLayerTest {
       "_layer", "building",
       "class", "cooling_tower"
     )), process(polygonFeature(Map.of(
-      "building", "yes",
+      // building=industrial, not building=yes: a cooling tower is routinely tagged both ways, and
+      // with a value that matches nothing this test would pass whatever order the entries are in
+      "building", "industrial",
       "man_made", "cooling_tower"
     ))));
   }

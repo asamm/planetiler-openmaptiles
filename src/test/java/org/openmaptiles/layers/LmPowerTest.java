@@ -50,6 +50,19 @@ class LmPowerTest extends AbstractLayerTest {
   }
 
   @Test
+  void aDeEnergisedLineReportsNoVoltageRatherThanZero() {
+    // voltage=0 is how a disconnected line is tagged; reported as 0 it would read as a measured
+    // value and land in whichever bucket a style puts its lowest step
+    assertFeatures(12, List.of(Map.of(
+      "_layer", "power",
+      "voltage", "<null>"
+    )), process(lineFeature(Map.of(
+      "power", "line",
+      "voltage", "0"
+    ))));
+  }
+
+  @Test
   void linesWithoutTheTagCostNothing() {
     assertFeatures(12, List.of(Map.of(
       "_layer", "power",

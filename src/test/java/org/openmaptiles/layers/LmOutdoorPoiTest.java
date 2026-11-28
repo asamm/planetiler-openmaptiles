@@ -36,6 +36,21 @@ class LmOutdoorPoiTest extends AbstractLayerTest {
   }
 
   @Test
+  void anAreaMappedStructureIsStillAPoi() {
+    // the accepting half of the same guard, and the half that carries the data: tanks, silos,
+    // chimneys and water towers are mapped as closed ways far more often than as nodes. It has to
+    // be closedWayFeature rather than polygonFeature -- the latter hands planetiler a ready-made
+    // JTS polygon, for which canBePolygon() is true before the guard's logic is reached at all.
+    assertFeatures(14, List.of(Map.of(
+      "_layer", "outdoor_poi",
+      "_type", "point",
+      "class", "storage_tank"
+    )), process(closedWayFeature(Map.of(
+      "man_made", "storage_tank"
+    ))));
+  }
+
+  @Test
   void waysideCrossBecomesAPoi() {
     assertFeatures(14, List.of(Map.of(
       "_layer", "outdoor_poi",

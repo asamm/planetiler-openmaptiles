@@ -1,7 +1,5 @@
 package org.openmaptiles.addons.layers;
 
-import static org.openmaptiles.util.Utils.nullIfEmpty;
-
 import com.onthegomap.planetiler.FeatureCollector;
 import com.onthegomap.planetiler.config.PlanetilerConfig;
 import com.onthegomap.planetiler.stats.Stats;
@@ -75,26 +73,58 @@ public class LmRailway implements
 
     Integer electrified = isElectrified(element.source().getString("electrified")) ? 1 : null;
     Integer tracks = trackCount(element.source().getString("tracks"));
-    String usage = nullIfEmpty(element.usage());
+    String usage = usage(element.usage());
     if (electrified == null && tracks == null && usage == null) {
       // the common case on minor lines: nothing is tagged, so nothing is emitted and the
       // feature stays byte-for-byte what upstream produced
       return;
     }
 
+    var line = lineUpstreamJustEmitted(features);
+    if (line == null) {
+      return;
+    }
+    if (electrified != null) {
+      line.setAttrWithMinzoom(Fields.ELECTRIFIED, electrified, EQUIPMENT_MIN_ZOOM);
+    }
+    if (tracks != null) {
+      line.setAttrWithMinzoom(Fields.TRACKS, tracks, EQUIPMENT_MIN_ZOOM);
+    }
+    if (usage != null) {
+      line.setAttrWithMinzoom(Fields.USAGE, usage, USAGE_MIN_ZOOM);
+    }
+  }
+
+  /**
+   * The {@code transportation} line upstream emitted for the row being processed, or null if it emitted none.
+   * <p>
+   * Taking the LAST one is what makes this the right line rather than merely a line in the right layer.
+   * {@code transportation} is fed by five imposm3 tables and one way can match several: a way carrying both
+   * {@code railway=rail} and {@code man_made=pier} produces a pier line and a railway line, both in this layer and both
+   * in the shared collector. Handlers for one row run back to back and upstream's railway handler is the one
+   * immediately before this, so the line it just added is the last in the collector.
+   * <p>
+   * Telling the two apart by reading their attributes instead is the obvious alternative and is a trap:
+   * {@code getAttrsAtZoom} memoises per zoom, so asking before writing freezes that zoom without our attributes.
+   */
+  private static FeatureCollector.Feature lineUpstreamJustEmitted(FeatureCollector features) {
+    FeatureCollector.Feature last = null;
     for (var feature : features) {
       if (LAYER_NAME.equals(feature.getLayer())) {
-        if (electrified != null) {
-          feature.setAttrWithMinzoom(Fields.ELECTRIFIED, electrified, EQUIPMENT_MIN_ZOOM);
-        }
-        if (tracks != null) {
-          feature.setAttrWithMinzoom(Fields.TRACKS, tracks, EQUIPMENT_MIN_ZOOM);
-        }
-        if (usage != null) {
-          feature.setAttrWithMinzoom(Fields.USAGE, usage, USAGE_MIN_ZOOM);
-        }
+        last = feature;
       }
     }
+    return last;
+  }
+
+  /**
+   * The railway's role, or null when it is absent or not a value the key defines. Unlike its siblings this one used to
+   * reach the tiles raw, which is the one place a mapper's typo could add an unbounded number of merge groups:
+   * {@code transportation} merges its lines at EVERY zoom, and only lines with identical attributes merge.
+   */
+  private static String usage(String raw) {
+    String usage = raw == null ? null : raw.trim();
+    return usage != null && USAGE_VALUES.contains(usage) ? usage : null;
   }
 
   /**

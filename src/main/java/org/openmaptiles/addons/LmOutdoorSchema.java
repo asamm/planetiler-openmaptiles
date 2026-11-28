@@ -69,6 +69,8 @@ public class LmOutdoorSchema {
       public static final String ELE = "ele";
     }
 
+    // ORDER MATTERS: MultiExpression returns the FIRST matching entry, so an entry placed below a broader one
+    // can never fire. Read the entry you are about to add against every entry above it.
     MultiExpression<String> OUTDOOR_POI_CLASS_MAPPING = MultiExpression.of(List.of(
       MultiExpression.entry("board", Expression.matchAny("information", "board")),
       MultiExpression.entry("map", Expression.matchAny("information", "map")),
@@ -140,6 +142,18 @@ public class LmOutdoorSchema {
         "full-height_turnstile"))
     ));
 
+    /**
+     * Structures that exist as a node or as an outline. An OPEN way carrying one of these tags is broken data --
+     * planetiler would still hand the layer a centroid for it, which is how a storage tank ends up sitting on a
+     * driveway.
+     * <p>
+     * This mirrors the structure entries above BY HAND. Add a class there and it belongs here too; nothing will fail if
+     * you forget, which is why the two sit together.
+     */
+    Set<String> STRUCTURE_CLASSES = new HashSet<>(Set.of(
+      "chimney", "water_tower", "water_reservoir", "communication_tower", "mast", "windmill",
+      "silo", "storage_tank", "wayside_cross", "wayside_shrine", "water_well", "fountain"));
+
     MultiExpression<String> OUTDOOR_POI_SUBCLASS_MAPPING = MultiExpression.of(List.of(
       MultiExpression.entry("shelter_lean_to", Expression.matchAny("shelter_type", "lean_to")),
       MultiExpression.entry("picnic_shelter", Expression.matchAny("shelter_type", "picnic_shelter")),
@@ -162,15 +176,6 @@ public class LmOutdoorSchema {
     // these classes have sub-classes that should be included in the output
     Set<String> CLASSES_WITH_SUBCLASSES = new HashSet<>(
       Set.of("shelter", "hut", "spring", "tourism", "rental", "bunker"));
-
-    /**
-     * Structures that exist as a node or as an outline. An OPEN way carrying one of these tags is broken data --
-     * planetiler would still hand the layer a centroid for it, which is how a storage tank ends up sitting on a
-     * driveway.
-     */
-    Set<String> STRUCTURE_CLASSES = new HashSet<>(Set.of(
-      "chimney", "water_tower", "water_reservoir", "communication_tower", "mast", "windmill",
-      "silo", "storage_tank", "wayside_cross", "wayside_shrine", "water_well", "fountain"));
   }
 
   public interface OutdoorSkiSchema {
@@ -332,7 +337,6 @@ public class LmOutdoorSchema {
 
     final class Fields extends SchemaFields {
 
-      public static final String POWER = "power";
       public static final String NAME = "name";
       public static final String VOLTAGE = "voltage";
     }
@@ -458,6 +462,8 @@ public class LmOutdoorSchema {
 
     }
 
+    // ORDER MATTERS: MultiExpression returns the FIRST matching entry. cooling_tower has to stay at the top --
+    // a cooling tower is routinely tagged building=industrial as well, so below that entry it would never fire.
     MultiExpression<String> BUILDING_CLASS_MAPPING = MultiExpression.of(List.of(
       MultiExpression.entry("cooling_tower", Expression.matchAny("man_made", "cooling_tower")),
       MultiExpression.entry("industrial",
@@ -499,6 +505,13 @@ public class LmOutdoorSchema {
      * line looks like when nothing says it is electrified.
      */
     Set<String> ELECTRIFIED_VALUES = Set.of("contact_line", "rail", "yes", "4th_rail", "ground-level_power_supply");
+
+    /**
+     * The {@code usage} values the key defines. Anything else is a typo or a local experiment, and this is the one
+     * attribute where letting it through is expensive: {@code transportation} merges its lines at every zoom and only
+     * lines carrying identical attributes merge, so one stray value is a line that stops joining its neighbours.
+     */
+    Set<String> USAGE_VALUES = Set.of("main", "branch", "industrial", "military", "tourism");
   }
 
   // FOREST TYPE

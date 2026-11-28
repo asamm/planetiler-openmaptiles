@@ -77,9 +77,9 @@ public class Power implements
   }
 
   /**
-   * The nominal voltage in volts, or null when the tag is absent or holds no number. A line on shared pylons is tagged
-   * with every circuit it carries -- "400000;110000" -- and the symbol follows the highest of them. setAttr drops the
-   * key when this returns null, so the overwhelming majority of poles and minor lines cost nothing.
+   * The nominal voltage in volts, or null when the tag is absent or holds no positive number. A line on shared pylons
+   * is tagged with every circuit it carries -- "400000;110000" -- and the symbol follows the highest of them. setAttr
+   * drops the key when this returns null, so the overwhelming majority of poles and minor lines cost nothing.
    *
    * @param sourceFeature the feature to read the voltage from
    * @return the highest voltage in volts, or null
@@ -95,7 +95,9 @@ public class Power implements
     for (String part : raw.split(";")) {
       try {
         int volts = Integer.parseInt(part.trim());
-        if (highest == null || volts > highest) {
+        // a de-energised line is sometimes tagged voltage=0, and a sign slip gives a negative; neither is a
+        // voltage a symbol can be chosen from, and reporting 0 would read as "measured, and it is nothing"
+        if (volts > 0 && (highest == null || volts > highest)) {
           highest = volts;
         }
       } catch (NumberFormatException e) {

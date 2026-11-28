@@ -15,7 +15,9 @@ class LmParkTest extends AbstractLayerTest {
 
   @Test
   void protectClassLandsOnTheUpstreamOutline() {
-    assertFeatures(14, List.of(Map.of(
+    // z5 rather than z14: paired with the withheld case at z4 it pins PROTECT_CLASS_MIN_ZOOM
+    // to exactly 5, where asserting at z14 would leave any gate up to 14 passing
+    assertFeatures(5, List.of(Map.of(
       "_layer", "park",
       "_type", "polygon",
       "class", "protected_area",

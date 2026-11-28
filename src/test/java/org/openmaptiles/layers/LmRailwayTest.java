@@ -17,8 +17,10 @@ class LmRailwayTest extends AbstractLayerTest {
 
   @Test
   void equipmentLandsOnTheUpstreamRailwayFeature() {
-    // one feature, not two, and it still carries upstream's own class and subclass
-    assertFeatures(14, List.of(Map.of(
+    // z12 is the first zoom the equipment is meant to reach, so asserting it here pins
+    // EQUIPMENT_MIN_ZOOM against its withheld counterpart at z11 rather than merely proving
+    // the attribute exists somewhere
+    assertFeatures(12, List.of(Map.of(
       "_layer", "transportation",
       "_type", "line",
       "class", "rail",
@@ -107,6 +109,58 @@ class LmRailwayTest extends AbstractLayerTest {
     )), process(lineFeature(Map.of(
       "railway", "rail",
       "usage", "main"
+    ))));
+  }
+
+  @Test
+  void usageArrivesAtTheZoomBelowWhichItWasWithheld() {
+    // the other half of the pair above: together they pin USAGE_MIN_ZOOM to exactly 9
+    assertFeatures(9, List.of(Map.of(
+      "_layer", "transportation",
+      "usage", "main"
+    )), process(lineFeature(Map.of(
+      "railway", "rail",
+      "usage", "main"
+    ))));
+  }
+
+  @Test
+  void aUsageValueTheKeyDoesNotDefineIsDropped() {
+    // transportation merges its lines at every zoom and only identical attributes merge, so a
+    // mapper's typo would otherwise be a line that stops joining its neighbours for nothing
+    assertFeatures(14, List.of(Map.of(
+      "_layer", "transportation",
+      "usage", "<null>",
+      "electrified", 1
+    )), process(lineFeature(Map.of(
+      "railway", "rail",
+      "electrified", "yes",
+      "usage", "freight"
+    ))));
+  }
+
+  @Test
+  void aPierSharingItsWayWithARailwayIsNotEquipped() {
+    // man_made=pier matches the highway table and railway=narrow_gauge the railway one, so
+    // upstream emits TWO transportation lines for this single way. Only the railway may be
+    // stamped -- selecting on the layer name alone would equip the pier as well.
+    assertFeatures(14, List.of(Map.of(
+      "_layer", "transportation",
+      "class", "pier",
+      "electrified", "<null>",
+      "tracks", "<null>",
+      "usage", "<null>"
+    ), Map.of(
+      "_layer", "transportation",
+      "class", "rail",
+      "subclass", "narrow_gauge",
+      "electrified", 1,
+      "tracks", 1
+    )), process(lineFeature(Map.of(
+      "man_made", "pier",
+      "railway", "narrow_gauge",
+      "electrified", "contact_line",
+      "tracks", "1"
     ))));
   }
 

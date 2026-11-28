@@ -40,8 +40,8 @@ public class LmLeafType implements
   /**
    * z14 only. Between z7 and z13 upstream merges touching wood polygons, and only polygons carrying identical
    * attributes merge, so a leaf type present there would leave a broadleaf stand beside a conifer stand as two features
-   * instead of one. Measured on Luxembourg that cost landcover 7% of its bytes at z12 and 9% at z13 -- against 1.3% at
-   * z14, where nothing merges and the only cost is the attribute itself.
+   * instead of one. At z14 nothing merges and the only cost is the attribute itself. Both halves of that were measured
+   * before the zoom was chosen; the figures are in the commit that introduced this constant.
    */
   private static final int LEAF_TYPE_MIN_ZOOM = 14;
 
