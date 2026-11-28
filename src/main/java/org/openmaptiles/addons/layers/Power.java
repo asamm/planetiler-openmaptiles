@@ -67,8 +67,11 @@ public class Power implements
     feat.setMinZoom(minZoom);
     feat.setAttr(LmOutdoorSchema.OutdoorPoiSchema.Fields.CLASS, classValue);
     feat.setAttr(LmOutdoorSchema.OutdoorPowerSchema.Fields.SUBCLASS, getSubClassValue(classValue, sourceFeature));
-    // ZTM 129 draws 400 kV, 220 kV and 110 kV lines with distinct symbols
-    feat.setAttr(LmOutdoorSchema.OutdoorPowerSchema.Fields.VOLTAGE, getVoltage(sourceFeature));
+    if (LmOutdoorSchema.OutdoorPowerSchema.CLASSES_WITH_VOLTAGE.contains(classValue)) {
+      // ZTM 129 draws 400 kV, 220 kV and 110 kV lines with distinct symbols. Only lines: a pole carries the tag
+      // too and nothing draws it, and poles outnumber everything else in this layer.
+      feat.setAttr(LmOutdoorSchema.OutdoorPowerSchema.Fields.VOLTAGE, getVoltage(sourceFeature));
+    }
     if (sourceFeature.canBePolygon()) {
       // for example names of power plants
       // TODO should be in separate label layer

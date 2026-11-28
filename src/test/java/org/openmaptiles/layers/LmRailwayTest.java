@@ -102,8 +102,10 @@ class LmRailwayTest extends AbstractLayerTest {
   }
 
   @Test
-  void usageIsWithheldAtTheZoomWhereEveryVisibleLineIsAMainLine() {
-    assertFeatures(8, List.of(Map.of(
+  void usageIsWithheldAtTheZoomsWhereEveryVisibleLineIsAMainLine() {
+    // upstream shows a railway at z8-z9 only when usage=main, so down there the attribute would
+    // be the same word on every feature in the layer
+    assertFeatures(9, List.of(Map.of(
       "_layer", "transportation",
       "usage", "<null>"
     )), process(lineFeature(Map.of(
@@ -113,9 +115,10 @@ class LmRailwayTest extends AbstractLayerTest {
   }
 
   @Test
-  void usageArrivesAtTheZoomBelowWhichItWasWithheld() {
-    // the other half of the pair above: together they pin USAGE_MIN_ZOOM to exactly 9
-    assertFeatures(9, List.of(Map.of(
+  void usageArrivesAtTheZoomWhereItFirstTellsLinesApart() {
+    // the other half of the pair above: together they pin USAGE_MIN_ZOOM to exactly 10, which is
+    // where upstream starts showing branch lines beside the main ones
+    assertFeatures(10, List.of(Map.of(
       "_layer", "transportation",
       "usage", "main"
     )), process(lineFeature(Map.of(

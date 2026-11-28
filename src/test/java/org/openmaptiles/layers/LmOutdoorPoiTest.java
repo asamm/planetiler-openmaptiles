@@ -51,6 +51,55 @@ class LmOutdoorPoiTest extends AbstractLayerTest {
   }
 
   @Test
+  void aRuinedChateauIsDrawnAsARuin() {
+    // the castle_type entries sit above "ruins" because they have to sit above "castle", so without
+    // an explicit exception a zricenina zamku would have acquired the intact ZTM 146 symbol
+    assertFeatures(14, List.of(Map.of(
+      "_layer", "outdoor_poi",
+      "class", "ruins"
+    ), Map.of(
+      // upstream's own poi layer reports historic=ruins as well; it is not ours to change
+      "_layer", "poi",
+      "subclass", "ruins"
+    )), process(pointFeature(Map.of(
+      "historic", "ruins",
+      "castle_type", "stately"
+    ))));
+  }
+
+  @Test
+  void aRuinedFortressIsDrawnAsARuinToo() {
+    assertFeatures(14, List.of(Map.of(
+      "_layer", "outdoor_poi",
+      "class", "ruins"
+    ), Map.of(
+      // upstream's own poi layer reports historic=ruins as well; it is not ours to change
+      "_layer", "poi",
+      "subclass", "ruins"
+    )), process(pointFeature(Map.of(
+      "historic", "ruins",
+      "castle_type", "fortress"
+    ))));
+  }
+
+  @Test
+  void aRuinedWindmillIsDrawnAsARuin() {
+    // "ruins" precedes "windmill" in the mapping and that is deliberate: the same rule as the two
+    // tests above, reached here by entry order rather than by an exception
+    assertFeatures(14, List.of(Map.of(
+      "_layer", "outdoor_poi",
+      "class", "ruins"
+    ), Map.of(
+      // upstream's own poi layer reports historic=ruins as well; it is not ours to change
+      "_layer", "poi",
+      "subclass", "ruins"
+    )), process(pointFeature(Map.of(
+      "man_made", "windmill",
+      "historic", "ruins"
+    ))));
+  }
+
+  @Test
   void waysideCrossBecomesAPoi() {
     assertFeatures(14, List.of(Map.of(
       "_layer", "outdoor_poi",

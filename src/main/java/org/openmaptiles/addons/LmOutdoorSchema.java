@@ -103,11 +103,16 @@ public class LmOutdoorSchema {
       MultiExpression.entry("ice_skating", Expression.matchAny("sport", "ice_skating")),
       MultiExpression.entry("skiing", Expression.matchAny("sport", "skiing")),
       MultiExpression.entry("ski_jumping", Expression.matchAny("sport", "ski_jumping")),
-      // ZTM 145 hrad vs ZTM 146 zamek. The castle_type entries must come before the plain
-      // castle one: MultiExpression returns the FIRST matching entry, and a chateau carries
-      // historic=castle as well, so a later entry would never be reached.
-      MultiExpression.entry("chateau", Expression.matchAny("castle_type", "stately", "palace", "manor")),
-      MultiExpression.entry("fortress", Expression.matchAny("castle_type", "fortress")),
+      // ZTM 145 hrad vs ZTM 146 zamek. The castle_type entries must come before the plain castle one:
+      // MultiExpression returns the FIRST matching entry, and a chateau carries historic=castle as well, so a
+      // later entry would never be reached. They sit above "ruins" for the same reason, which is why both carry
+      // an explicit exception for it -- a ruined chateau is drawn as a ruin, not as an intact one.
+      MultiExpression.entry("chateau", and(
+        Expression.matchAny("castle_type", "stately", "palace", "manor"),
+        not(Expression.matchAny("historic", "ruins")))),
+      MultiExpression.entry("fortress", and(
+        Expression.matchAny("castle_type", "fortress"),
+        not(Expression.matchAny("historic", "ruins")))),
       MultiExpression.entry("castle", Expression.matchAny("historic", "castle")),
       MultiExpression.entry("ruins", Expression.matchAny("historic", "ruins")),
       MultiExpression.entry("memorial", Expression.matchAny("historic", "memorial")),
@@ -350,6 +355,12 @@ public class LmOutdoorSchema {
       MultiExpression.entry("generator", Expression.matchAny("power", "generator")),
       MultiExpression.entry("plant", Expression.matchAny("power", "plant"))
     ));
+
+    /**
+     * The classes {@code voltage} is emitted for. ZTM 129 is a distinction between LINES; a pole or a tower carries the
+     * same tag but nothing draws it, and poles are by far the most numerous power feature in the tiles.
+     */
+    Set<String> CLASSES_WITH_VOLTAGE = Set.of("line", "minor_line");
 
     // create expression to recognize power generator
     Expression IS_POWER_GENERATOR_EXPRESSION = Expression.matchAny("power", "generator", "plant", "substation");

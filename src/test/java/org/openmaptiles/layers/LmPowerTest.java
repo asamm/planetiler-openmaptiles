@@ -63,6 +63,20 @@ class LmPowerTest extends AbstractLayerTest {
   }
 
   @Test
+  void aPoleReportsNoVoltageEvenWhenItIsTagged() {
+    // ZTM 129 is a distinction between lines; poles carry the tag too, outnumber everything else
+    // in this layer, and nothing draws them by voltage
+    assertFeatures(14, List.of(Map.of(
+      "_layer", "power",
+      "class", "pole",
+      "voltage", "<null>"
+    )), process(pointFeature(Map.of(
+      "power", "pole",
+      "voltage", "110000"
+    ))));
+  }
+
+  @Test
   void linesWithoutTheTagCostNothing() {
     assertFeatures(12, List.of(Map.of(
       "_layer", "power",

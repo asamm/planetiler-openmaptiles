@@ -51,11 +51,12 @@ public class LmRailway implements
   private static final int EQUIPMENT_MIN_ZOOM = 12;
 
   /**
-   * {@code usage} earns its place earlier: it is the main/branch distinction, which is a width, and the style draws
-   * railways from z9. It costs almost nothing there, since consecutive segments of one line share it and so still
-   * merge.
+   * {@code usage} earns its place earlier: it is the main/branch distinction, which is a width, and consecutive
+   * segments of one line share it and so still merge. z10 is the first zoom where it says anything -- upstream gives a
+   * railway minzoom 8 only when {@code usage=main} and 10 otherwise (Transportation.process), so below z10 every
+   * railway in the layer is a main line and the attribute would be a constant.
    */
-  private static final int USAGE_MIN_ZOOM = 9;
+  private static final int USAGE_MIN_ZOOM = 10;
 
   public LmRailway(Translations translations, PlanetilerConfig config, Stats stats) {}
 
