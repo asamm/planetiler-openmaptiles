@@ -12,6 +12,8 @@ import org.openmaptiles.addons.layers.GeographyName;
 import org.openmaptiles.addons.layers.Hiking;
 import org.openmaptiles.addons.layers.LmBuilding;
 import org.openmaptiles.addons.layers.LmLandcover;
+import org.openmaptiles.addons.layers.LmLeafType;
+import org.openmaptiles.addons.layers.LmPark;
 import org.openmaptiles.addons.layers.LmRailway;
 import org.openmaptiles.addons.layers.LmTransportation;
 import org.openmaptiles.addons.layers.OutdoorPoi;
@@ -39,7 +41,9 @@ public class ExtraLayers {
       new LmLandcover(translations, config, stats),
       new GeographyName(translations, config, stats),
       new LmBuilding(translations, config, stats),
-      new LmRailway(translations, config, stats)
+      new LmRailway(translations, config, stats),
+      new LmLeafType(translations, config, stats),
+      new LmPark(translations, config, stats)
     );
   }
 }

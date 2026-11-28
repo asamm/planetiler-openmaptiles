@@ -500,4 +500,42 @@ public class LmOutdoorSchema {
      */
     Set<String> ELECTRIFIED_VALUES = Set.of("contact_line", "rail", "yes", "4th_rail", "ground-level_power_supply");
   }
+
+  // FOREST TYPE
+
+  /**
+   * Forest type -- the coniferous/broadleaf distinction both ZTM 404 and DTK carry and {@code landcover.subclass}
+   * cannot: subclass records which OSM key was used ({@code wood} or {@code forest}), not what grows there. Applied by
+   * {@link org.openmaptiles.addons.layers.LmLeafType} to the polygon the upstream {@code landcover} layer has already
+   * emitted.
+   */
+  public interface LmLeafTypeSchema {
+
+    final class Fields extends SchemaFields {
+
+      public static final String LEAF_TYPE = "leaf_type";
+    }
+
+    /**
+     * The four documented {@code leaf_type} values. Anything else is a typo or a tagging experiment, and letting it
+     * through would cost a merge in every tile for a value no style can draw.
+     */
+    Set<String> LEAF_TYPE_VALUES = Set.of("broadleaved", "needleleaved", "mixed", "leafless");
+  }
+
+  // PROTECTED AREAS
+
+  /**
+   * Protection level -- ZTM 522. Not a missing feature but a missing normalisation: {@code park.class} is the raw
+   * lower-cased {@code protection_title}, so a Czech reserve arrives as {@code prirodni_rezervace_(pr)} next to an
+   * English {@code national_park}. {@code protect_class} is the IUCN-aligned number that says the same thing in any
+   * country. Applied by {@link org.openmaptiles.addons.layers.LmPark}.
+   */
+  public interface LmParkSchema {
+
+    final class Fields extends SchemaFields {
+
+      public static final String PROTECT_CLASS = "protect_class";
+    }
+  }
 }
