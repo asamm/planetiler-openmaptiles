@@ -10,6 +10,7 @@ import org.openmaptiles.addons.layers.Contour;
 import org.openmaptiles.addons.layers.Cycling;
 import org.openmaptiles.addons.layers.GeographyName;
 import org.openmaptiles.addons.layers.Hiking;
+import org.openmaptiles.addons.layers.LmBuilding;
 import org.openmaptiles.addons.layers.LmLandcover;
 import org.openmaptiles.addons.layers.LmTransportation;
 import org.openmaptiles.addons.layers.OutdoorPoi;
@@ -35,7 +36,8 @@ public class ExtraLayers {
       new Ski(translations, config, stats),
       new Snowmobile(translations, config, stats),
       new LmLandcover(translations, config, stats),
-      new GeographyName(translations, config, stats)
+      new GeographyName(translations, config, stats),
+      new LmBuilding(translations, config, stats)
     );
   }
 }

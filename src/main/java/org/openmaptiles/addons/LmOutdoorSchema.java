@@ -400,4 +400,36 @@ public class LmOutdoorSchema {
       MultiExpression.entry("wetlands", Expression.matchAny("type", "Wetlands"))
     ));
   }
+
+
+  // BUILDING
+
+  /**
+   * Building function -- the distinctions ZTM 101 draws. Applied by {@link org.openmaptiles.addons.layers.LmBuilding}
+   * to the feature the upstream {@code building} layer has already emitted, so no upstream file has to be modified.
+   */
+  public interface LmBuildingSchema {
+
+    final class Fields extends SchemaFields {
+
+    }
+
+    MultiExpression<String> BUILDING_CLASS_MAPPING = MultiExpression.of(List.of(
+      MultiExpression.entry("cooling_tower", Expression.matchAny("man_made", "cooling_tower")),
+      MultiExpression.entry("industrial",
+        Expression.matchAny("building", "industrial", "factory", "works", "warehouse", "hangar")),
+      MultiExpression.entry("religious",
+        Expression.matchAny("building",
+          "church", "chapel", "cathedral", "monastery", "mosque", "synagogue", "temple")),
+      MultiExpression.entry("institutional",
+        Expression.matchAny("building",
+          "school", "university", "college", "kindergarten", "hospital", "public", "civic",
+          "government")),
+      MultiExpression.entry("agricultural",
+        Expression.matchAny("building",
+          "barn", "farm_auxiliary", "cowshed", "stable", "greenhouse", "silo", "storage_tank")),
+      MultiExpression.entry("commercial",
+        Expression.matchAny("building", "commercial", "retail", "supermarket", "kiosk"))
+    ));
+  }
 }
