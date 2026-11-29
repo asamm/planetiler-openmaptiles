@@ -108,7 +108,7 @@ public class LmTransportation implements Layer,
                 feat.setAttr(Fields.SUBCLASS, "path");
                 feat.setAttrWithMinzoom(Fields.ASSISTED_TRAIL, this.assistedTrailMapping.getOrElse(sourceFeature, null),
                     14);
-                feat.setAttrWithMinzoom(Fields.TRAIL_VISIBILITY, sourceFeature.getString(Fields.TRAIL_VISIBILITY), 14);
+                feat.setAttrWithMinzoom(Fields.TRAIL_VISIBILITY, sourceFeature.getString(Fields.TRAIL_VISIBILITY), 12);
                 feat.setAttrWithMinzoom(Fields.SAC_SCALE, getSacScale(sourceFeature.getTag(OsmTags.SAC_SCALE)), 12);
             }
         }
