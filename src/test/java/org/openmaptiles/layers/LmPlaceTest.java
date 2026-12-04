@@ -116,6 +116,19 @@ class LmPlaceTest extends AbstractLayerTest {
   }
 
   @Test
+  void theBufferIsAQuarterTileNotAWholeOne() {
+    // upstream's 256 is a full tile, which writes every point into a 3x3 block -- measured at 9.00x duplication on
+    // an Austrian build. 64 is twice the overhang the widest of these labels needs, and is the floor: the label
+    // grid is 64 and FeatureCollector asserts the grid is no larger than the buffer.
+    assertFeatures(13, List.of(Map.of(
+      "_buffer", 64d
+    )), process(pointFeature(Map.<String, Object>of(
+      "place", "locality",
+      "name", "Na Vyhlídce"
+    ))));
+  }
+
+  @Test
   void theGridThinsLocalitiesWhereTheyAreThickest() {
     // without this the layer is unusable: a Vysočina tile at z13 would carry every field name in it. Four per
     // 64-pixel cell at z13, eight at z14, then the grid is off and the style decides.

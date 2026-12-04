@@ -51,7 +51,17 @@ public class LmPlace implements
 
   private static final String LAYER_NAME = OpenMapTilesSchema.Place.LAYER_NAME;
 
-  private static final double BUFFER_SIZE = OpenMapTilesSchema.Place.BUFFER_SIZE;
+  /**
+   * Deliberately not {@code OpenMapTilesSchema.Place.BUFFER_SIZE}, which is 256. 256 px is a whole tile, so
+   * {@code TiledGeometry.slicePoint} writes every point into a 3x3 block of tiles -- measured at exactly 9.00x
+   * duplication on both z13 and z14 of an Austrian build. Replaying the slice over those real point positions gives
+   * 2.25x here, a fourfold saving, and 64 px is still twice the overhang the widest of these labels needs: ~16.5 px at
+   * 8 em is ~132 CSS px wide, so +-66 against the 128 CSS px a 64 px buffer buys at tile size 512. It is also the floor
+   * -- the label grid below is 64 and {@code FeatureCollector} asserts the grid is no larger than the buffer. The
+   * sibling {@code OutdoorPoi} already pairs this buffer with the same 64 px grid. Upstream {@code place} features keep
+   * their own 256: the buffer is per feature, not per layer.
+   */
+  private static final double BUFFER_SIZE = 64;
 
   /**
    * How many of these labels survive per grid cell. The grid is not optional: 37 253 named localities in Czechia alone,
