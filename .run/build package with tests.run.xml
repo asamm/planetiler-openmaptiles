@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="package" type="MavenRunConfiguration" factoryName="Maven">
+  <configuration default="false" name="build package with tests" type="MavenRunConfiguration" factoryName="Maven">
     <MavenSettings>
       <option name="myGeneralSettings" />
       <option name="myRunnerSettings" />
@@ -11,8 +11,8 @@
           </option>
           <option name="goals">
             <list>
-                <option value="package" />
-                <option value="-DskipTests" />
+              <option value="package" />
+              <option value="-DskipTests" />
             </list>
           </option>
           <option name="multimoduleDir" />
@@ -28,9 +28,9 @@
         </MavenRunnerParameters>
       </option>
     </MavenSettings>
-      <method v="2">
-        <option name="RunConfigurationTask" enabled="true" run_configuration_name="tests with add-ons" run_configuration_type="MavenRunConfiguration" />
-        <option name="RunConfigurationTask" enabled="true" run_configuration_name="tests without add-ons" run_configuration_type="MavenRunConfiguration" />
-      </method>
+    <method v="2">
+      <option name="RunConfigurationTask" enabled="true" run_configuration_name="tests with add-ons" run_configuration_type="MavenRunConfiguration" />
+      <option name="RunConfigurationTask" enabled="true" run_configuration_name="tests without add-ons" run_configuration_type="MavenRunConfiguration" />
+    </method>
   </configuration>
 </component>

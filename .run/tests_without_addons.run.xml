@@ -11,9 +11,9 @@
           </option>
           <option name="goals">
             <list>
-                <option value="test" />
-                <option value="-Dtest=TransportationTest,WaterTest" />
-                <option value="-Dlomaps.extraLayers.disabled=true" />
+              <option value="test" />
+              <option value="-Dtest=TransportationTest,WaterTest" />
+              <option value="-Dlomaps.extraLayers.disabled=true" />
             </list>
           </option>
           <option name="multimoduleDir" />
@@ -29,6 +29,6 @@
         </MavenRunnerParameters>
       </option>
     </MavenSettings>
-      <method v="2" />
+    <method v="2" />
   </configuration>
 </component>
