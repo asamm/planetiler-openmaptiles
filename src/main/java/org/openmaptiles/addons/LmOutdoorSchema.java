@@ -6,6 +6,7 @@ import com.onthegomap.planetiler.expression.Expression;
 import com.onthegomap.planetiler.expression.MultiExpression;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public class LmOutdoorSchema {
@@ -561,5 +562,52 @@ public class LmOutdoorSchema {
 
       public static final String PROTECT_CLASS = "protect_class";
     }
+  }
+
+  // PLACES UPSTREAM DROPS
+
+  /**
+   * The {@code place=*} values that never reach a tile. {@code Tables.OsmCityPoint.MAPPING} takes nine settlement
+   * values and only on a named NODE, so {@code locality}, {@code farm}, {@code square} and {@code allotments} are
+   * filtered out before any layer sees them -- {@code locality} alone being the second most used value of the key,
+   * nearly two million worldwide and 37 253 named ones in Czechia.
+   * <p>
+   * For a survey map that is not a rounding error: a locality is a field name, a forest compartment, a vanished hamlet,
+   * a named crossroads. ZTM 10 is full of them and they are a large part of what separates a survey sheet from a hiking
+   * map. Emitted by {@link org.openmaptiles.addons.layers.LmPlace} INTO the upstream {@code place} layer, for the
+   * reasons given there.
+   */
+  public interface LmPlaceSchema {
+
+    /**
+     * Four disjoint values, so unlike {@code OUTDOOR_POI_CLASS_MAPPING} the order of these entries carries no meaning
+     * -- no element can match two of them.
+     */
+    MultiExpression<String> LM_PLACE_CLASS_MAPPING = MultiExpression.of(List.of(
+      MultiExpression.entry("locality", Expression.matchAny("place", "locality")),
+      MultiExpression.entry("farm", Expression.matchAny("place", "farm")),
+      MultiExpression.entry("square", Expression.matchAny("place", "square")),
+      MultiExpression.entry("allotments", Expression.matchAny("place", "allotments"))
+    ));
+
+    /**
+     * Where each class starts. A farmstead is a settlement, but a far smaller one than the hamlet -- which upstream
+     * brings in at z11, not 13, since {@code HAMLET} sits at or below {@code SUBURB} in {@code PlaceType}. z13 is late
+     * enough for a single farm and is the first zoom {@code topo/place.glug} draws its hamlet-class layer at. A square
+     * is an orientation point INSIDE a town, and at z13 the town itself is a dot, so its square would be noise; an
+     * allotment colony is drawn as an area from {@code landcover} already and only the name is missing.
+     */
+    Map<String, Integer> LM_PLACE_MIN_ZOOM_BY_CLASS = Map.of(
+      "locality", 13,
+      "farm", 13,
+      "square", 14,
+      "allotments", 14
+    );
+
+    /**
+     * Precedence inside one label-grid cell, most important first. The locality is last precisely because it is the
+     * most numerous: where a cell is full, the name of a place somebody lives should outlast the name of a field.
+     */
+    List<String> LM_PLACE_CLASS_PRECEDENCE = List.of("farm", "square", "allotments", "locality");
   }
 }
