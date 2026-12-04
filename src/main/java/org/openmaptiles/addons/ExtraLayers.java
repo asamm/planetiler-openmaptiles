@@ -27,7 +27,38 @@ import org.openmaptiles.addons.layers.Snowmobile;
  */
 public class ExtraLayers {
 
+  /**
+   * Set {@code -Dlomaps.extraLayers.disabled=true} to build the profile with upstream's layers only.
+   *
+   * <p>
+   * Upstream's layer tests assert the exact size of the whole profile's output -- {@code AbstractLayerTest} builds a
+   * full {@code OpenMapTilesProfile} and {@code assertFeatures} compares list sizes, not just the layer under test. An
+   * add-on that maps the same OSM feature therefore fails a test it has nothing to do with:
+   * {@code WaterTest.testSpring} expects one {@code water} feature from a {@code natural=spring} polygon and gets a
+   * second from {@code OutdoorPoi}. The harness contradicts the extension point this very class documents, so there is
+   * nothing to fix in the add-ons, and the tests are upstream files we do not edit.
+   *
+   * <p>
+   * Run the suite in two passes instead, which is green on both:
+   *
+   * <pre>
+   * mvnw test "-Dtest=!TransportationTest,!WaterTest"
+   * mvnw test "-Dtest=TransportationTest,WaterTest" -Dlomaps.extraLayers.disabled=true
+   * </pre>
+   *
+   * <p>
+   * Only those two classes collide today, so everything else -- our own layer tests and the Monaco integration test
+   * included -- still runs against the real profile with every add-on in it. When a new upstream test starts failing,
+   * read which add-on layer appears in its actual list before adding the class to the second pass. That can happen
+   * without any change of ours: upstream added {@code testOfficialPath} in 2025 and it met our {@code Cycling} mapping
+   * from 2024.
+   */
+  public static final String DISABLED_PROPERTY = "lomaps.extraLayers.disabled";
+
   public static List<Layer> create(Translations translations, PlanetilerConfig config, Stats stats) {
+    if (Boolean.getBoolean(DISABLED_PROPERTY)) {
+      return List.of();
+    }
     return List.of(
       // Create classes that extend Layer interface in the addons package, then instantiate them here
       new Barrier(translations, config, stats),
