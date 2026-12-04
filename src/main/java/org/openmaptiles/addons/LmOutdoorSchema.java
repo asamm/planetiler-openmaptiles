@@ -591,9 +591,11 @@ public class LmOutdoorSchema {
     ));
 
     /**
-     * Where each class starts. A farmstead is a settlement and belongs with the hamlet at 13; a square is an
-     * orientation point INSIDE a town, and at z13 the town itself is a dot, so its square would be noise; an allotment
-     * colony is drawn as an area from {@code landcover} already and only the name is missing.
+     * Where each class starts. A farmstead is a settlement, but a far smaller one than the hamlet -- which upstream
+     * brings in at z11, not 13, since {@code HAMLET} sits at or below {@code SUBURB} in {@code PlaceType}. z13 is late
+     * enough for a single farm and is the first zoom {@code topo/place.glug} draws its hamlet-class layer at. A square
+     * is an orientation point INSIDE a town, and at z13 the town itself is a dot, so its square would be noise; an
+     * allotment colony is drawn as an area from {@code landcover} already and only the name is missing.
      */
     Map<String, Integer> LM_PLACE_MIN_ZOOM_BY_CLASS = Map.of(
       "locality", 13,

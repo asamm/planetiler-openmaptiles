@@ -68,8 +68,9 @@ class LmPlaceTest extends AbstractLayerTest {
   }
 
   @Test
-  void aFarmArrivesWithTheHamlets() {
-    // a named farmstead is a settlement, so it starts where the hamlet does rather than with the urban classes
+  void aFarmWaitsUntilThirteen() {
+    // a named farmstead is a settlement, but a much smaller one than the hamlet, which upstream brings in at z11 --
+    // z13 is late enough for a single farm and is where the style's hamlet-class layer begins
     assertFeatures(13, List.of(Map.of(
       "_layer", "place",
       "_type", "point",
